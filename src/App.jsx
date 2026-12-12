@@ -15,6 +15,7 @@ import Customers from './pages/Customers'
 import Contact from './pages/Contact'
 import About from './pages/About'
 import HomePage from './pages/HomePage'
+import OrderConfirmationPage from './pages/OrderConfirmationPage'
 import FormPage from './pages/FormPage'
 
 const pageTitles = {
@@ -75,6 +76,7 @@ export default function App() {
           <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/home-page" element={<HomePage />} />
+            <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
             <Route path="/form" element={<FormPage />} />
             <Route path="/categories" element={<Categories />} />
             <Route path="/products" element={<Products />} />

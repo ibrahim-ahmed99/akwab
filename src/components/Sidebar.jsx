@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard, Package, ShoppingCart, Tag,
-  Users, Phone, Info, ChevronLeft, Menu, X, Home, ClipboardList, Truck
+  Users, Phone, Info, ChevronLeft, Menu, X, Home, ClipboardList, Truck, CheckCircle2
 } from 'lucide-react'
 import { useBadges } from '../context/BadgesContext'
 import { useAuth } from '../context/AuthContext'
@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext'
 const navItems = [
   { to: '/',           icon: LayoutDashboard, label: 'لوحة التحكم' },
   { to: '/home-page',  icon: Home,            label: 'الرئيسية' },
+  { to: '/order-confirmation', icon: CheckCircle2, label: 'صفحة تأكيد الطلب' },
   { to: '/categories', icon: Tag,             label: 'الأقسام' },
   { to: '/products',   icon: Package,         label: 'المنتجات' },
   { to: '/orders',     icon: ShoppingCart,    label: 'الأوردرات' },
