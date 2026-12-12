@@ -211,12 +211,12 @@ export default {
   },
   orderConfirmation: {
     title: 'Order Received!', thanks: 'Thank you for shopping with us at Akwab',
-    orderNumber: 'Order Number', whatsNext: 'What happens next?',
+    orderNumber: 'Order Number', summary: 'Order Summary', whatsNext: 'What happens next?',
     step1: 'Our team will contact you within 24 hours to confirm the order.',
     step2: 'Your order is carefully prepared and wrapped in a special gift box.',
     step3: 'Your order arrives within 3–5 business days to all Egyptian governorates.',
     note: 'For electronic payments, please send the transfer receipt on WhatsApp to complete the order.',
-    shopAgain: 'Shop Again', home: 'Home',
+    shopAgain: 'Shop Again', myOrders: 'My Orders', home: 'Home',
   },
   auth: {
     welcomeBack: 'Welcome back! Log in to continue.', joinFamily: 'Join the Akwab family!',

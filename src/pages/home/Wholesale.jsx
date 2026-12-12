@@ -6,6 +6,7 @@ export default function Wholesale() {
   const { t } = useLang();
   const { c } = useContent();
   const [lightbox, setLightbox] = useState(null);
+  const whatsapp = String(c('wholesale.whatsapp', '')).replace(/\D/g, '');
 
   return (
     <section className="py-[clamp(60px,8vw,110px)]" style={{ paddingTop: 0 }}>
@@ -33,9 +34,10 @@ export default function Wholesale() {
                 <ShowcaseCarousel items={c('wholesale.showcase', [])} onOpen={setLightbox} />
               </div>
 
+              {whatsapp && (
               <div className="flex flex-wrap gap-3 mt-auto">
                 <a
-                  href="https://wa.me/201013958495"
+                  href={`https://wa.me/${whatsapp}`}
                   className="btn btn-whats"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -46,6 +48,7 @@ export default function Wholesale() {
                   {c('wholesale.contactWa')}
                 </a>
               </div>
+              )}
             </div>
           </div>
         </div>

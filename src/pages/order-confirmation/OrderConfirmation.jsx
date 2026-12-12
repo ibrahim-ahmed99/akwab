@@ -1,12 +1,25 @@
 import { Link, useLocation } from 'react-router-dom';
 import { formatPrice, digits } from '../../utils/arabic.js';
 import { useLang } from '../../context/LanguageContext.jsx';
+import { useContent } from '../../context/ContentContext.jsx';
+import SmartLink from '../../components/SmartLink.jsx';
 
 export default function OrderConfirmation() {
   const { t, lang } = useLang();
+  const { c } = useContent();
   const { state } = useLocation();
   // The real order the API returned when checkout succeeded.
   const order = state?.order;
+
+  // Copy is edited from the dashboard ("صفحة تأكيد الطلب"); the i18n strings
+  // cover locales the dashboard doesn't write (English) and the first paint.
+  const copy = (key) => c(`orderConfirmation.${key}`) || t(`orderConfirmation.${key}`);
+  const stepsHeading = c('orderSteps.whatsNext') || t('orderConfirmation.whatsNext');
+  const dashboardSteps = c('orderSteps.steps', null);
+  const steps = Array.isArray(dashboardSteps)
+    ? dashboardSteps
+    : [t('orderConfirmation.step1'), t('orderConfirmation.step2'), t('orderConfirmation.step3')];
+  const showSteps = c('orderSteps.active', true) !== false && steps.length > 0;
 
   return (
     <section className="py-24">
@@ -20,12 +33,12 @@ export default function OrderConfirmation() {
           </svg>
         </div>
 
-        <h1 className="text-4xl mb-3">{t('orderConfirmation.title')}</h1>
-        <p className="text-brand-ink-soft text-lg mb-6">{t('orderConfirmation.thanks')}</p>
+        <h1 className="text-4xl mb-3">{copy('title')}</h1>
+        <p className="text-brand-ink-soft text-lg mb-6">{copy('thanks')}</p>
 
         {order && (
           <div className="inline-flex items-center gap-3 bg-white rounded-brand px-6 py-3 shadow-brand-sm mb-8">
-            <span className="text-brand-ink-soft text-sm">{t('orderConfirmation.orderNumber')}</span>
+            <span className="text-brand-ink-soft text-sm">{copy('orderNumber')}</span>
             <span className="font-amiri text-2xl text-brand-pink font-bold">
               #{digits(order.id, lang)}
             </span>
@@ -35,7 +48,7 @@ export default function OrderConfirmation() {
         {/* Order recap */}
         {order && (
           <div className="bg-white rounded-brand p-6 shadow-brand-sm mb-8 text-start">
-            <h3 className="text-lg mb-4 text-center font-amiri">{t('orderConfirmation.summary')}</h3>
+            <h3 className="text-lg mb-4 text-center font-amiri">{copy('summary')}</h3>
 
             <div className="space-y-3 mb-4">
               {(order.items ?? []).map((item) => (
@@ -78,18 +91,20 @@ export default function OrderConfirmation() {
         )}
 
         {/* Steps */}
-        <div className="bg-white rounded-brand p-6 shadow-brand-sm mb-8 text-start">
-          <h3 className="text-lg mb-5 text-center font-amiri">{t('orderConfirmation.whatsNext')}</h3>
-          <div className="space-y-4">
-            <Step num={digits(1, lang)} text={t('orderConfirmation.step1')} />
-            <Step num={digits(2, lang)} text={t('orderConfirmation.step2')} />
-            <Step num={digits(3, lang)} text={t('orderConfirmation.step3')} />
+        {showSteps && (
+          <div className="bg-white rounded-brand p-6 shadow-brand-sm mb-8 text-start">
+            <h3 className="text-lg mb-5 text-center font-amiri">{stepsHeading}</h3>
+            <div className="space-y-4">
+              {steps.map((text, i) => (
+                <Step key={i} num={digits(i + 1, lang)} text={text} />
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <Link to="/shop" className="btn btn-primary justify-center">{t('orderConfirmation.shopAgain')}</Link>
-          <Link to="/profile" className="btn btn-outline justify-center">{t('orderConfirmation.myOrders')}</Link>
+          <SmartLink to={c('orderConfirmation.shopAgainLink', '/shop')} className="btn btn-primary justify-center">{copy('shopAgain')}</SmartLink>
+          <Link to="/profile?tab=orders" className="btn btn-outline justify-center">{copy('myOrders')}</Link>
         </div>
       </div>
     </section>

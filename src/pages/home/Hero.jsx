@@ -3,6 +3,18 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../../context/LanguageContext.jsx';
 import { useContent } from '../../context/ContentContext.jsx';
 import { buildHomeAssetUrl } from '../../services/config.js';
+import SmartLink from '../../components/SmartLink.jsx';
+import { badgeText as productBadgeText } from '../../components/ProductCard.jsx';
+import { formatPrice } from '../../utils/arabic.js';
+import { productPath } from '../../utils/routes.js';
+
+/** Where each of the (up to four) floating cards sits, and its float animation. */
+const FLOAT_SLOTS = [
+  { cls: 'float-1', style: { top: 0, right: 0 } },
+  { cls: 'float-2', style: { top: '40px', left: '-10px' } },
+  { cls: 'float-3', style: { bottom: '20px', right: '60px' } },
+  { cls: 'float-4', style: { bottom: '60px', left: '20px' } },
+];
 
 export default function Hero() {
   const { t } = useLang();
@@ -12,6 +24,7 @@ export default function Hero() {
   const badgeColor = c('badge.color', '');
   const badgeBackground = c('badge.background', '');
   const heroImages = c('hero.images', []);
+  const products = c('hero.products', []).slice(0, FLOAT_SLOTS.length);
 
   return (
     <section className="relative py-12 md:py-20 overflow-hidden">
@@ -28,7 +41,7 @@ export default function Hero() {
         </div>
       )}
 
-      <div className="akwab-container grid md:grid-cols-[1.1fr_1fr] gap-12 md:gap-16 items-center relative">
+      <div className={`akwab-container grid gap-12 md:gap-16 items-center relative ${products.length ? 'md:grid-cols-[1.1fr_1fr]' : ''}`}>
         <div className="reveal">
           {badgeText && <HeroBadge text={badgeText} color={badgeColor} background={badgeBackground} />}
           <h1 className="text-[clamp(36px,5.5vw,68px)] font-bold leading-[1.15] my-5">
@@ -41,59 +54,51 @@ export default function Hero() {
             {c('hero.desc')}
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link to="/shop" className="btn btn-primary">
+            <SmartLink to={c('hero.link', '/shop')} className="btn btn-primary">
               {c('hero.shopNow')}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="w-[18px] h-[18px]">
                 <path d="M19 12H5M11 18l-6-6 6-6" />
               </svg>
-            </Link>
+            </SmartLink>
           </div>
         </div>
 
-        <div className="relative h-[560px] reveal">
-          <span className="absolute text-[28px] opacity-60 pointer-events-none select-none" style={{ top: '10%', left: '48%' }}>🌸</span>
-          <span className="absolute text-[28px] opacity-60 pointer-events-none select-none" style={{ bottom: '12%', right: '10%' }}>🍃</span>
+        {products.length > 0 && (
+          <div className="relative h-[560px] reveal">
+            <span className="absolute text-[28px] opacity-60 pointer-events-none select-none" style={{ top: '10%', left: '48%' }}>🌸</span>
+            <span className="absolute text-[28px] opacity-60 pointer-events-none select-none" style={{ bottom: '12%', right: '10%' }}>🍃</span>
 
-          <FloatCard cls="float-1" style={{ top: 0, right: 0 }}
-            tag="جديد" tagColor="bg-brand-pink"
-            bg="p-bg-1" img="/assets/pottery-4.jpeg"
-            name="كوب اليقطين" price="٤٢٠ ج.م" />
-
-          <FloatCard cls="float-2" style={{ top: '40px', left: '-10px' }}
-            bg="p-bg-2" img="/assets/porcelain-1.jpeg"
-            name="كوب رجل الزنجبيل" price="٤٨٠ ج.م" />
-
-          <FloatCard cls="float-3" style={{ bottom: '20px', right: '60px' }}
-            tag="الأكثر طلباً" tagColor="bg-brand-gold"
-            bg="p-bg-3" img="/assets/custom-1.jpeg"
-            name="تكفيني أنت وطناً لي" price="٦٥٠ ج.م" />
-
-          <FloatCard cls="float-4" style={{ bottom: '60px', left: '20px' }}
-            bg="p-bg-4" img="/assets/glass-2.jpeg"
-            name="كوب الأقحوان" price="٣٩٠ ج.م" />
-        </div>
+            {products.map((product, i) => (
+              <FloatCard key={product.id} product={product} {...FLOAT_SLOTS[i]} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-function FloatCard({ cls, style, tag, tagColor, bg, img, name, price }) {
+function FloatCard({ cls, style, product }) {
+  const { t, lang } = useLang();
+  const tag = productBadgeText(product.badge, t, lang);
+
   return (
-    <div
-      className={`absolute bg-white rounded-brand p-[22px] shadow-brand-lg w-[220px] border border-brand-line ${cls}`}
+    <Link
+      to={productPath(product)}
+      className={`absolute block bg-white rounded-brand p-[22px] shadow-brand-lg w-[220px] border border-brand-line transition-shadow hover:shadow-brand-md ${cls}`}
       style={style}
     >
       {tag && (
-        <span className={`absolute top-3.5 right-3.5 z-[3] px-2.5 py-1 text-[11px] font-bold rounded-full text-white ${tagColor}`}>
+        <span className={`absolute top-3.5 right-3.5 z-[3] px-2.5 py-1 text-[11px] font-bold rounded-full text-white ${product.badge.kind === 'sale' ? 'bg-brand-gold' : 'bg-brand-pink'}`}>
           {tag}
         </span>
       )}
-      <div className={`relative h-[130px] rounded-brand-sm overflow-hidden mb-3.5 ${bg}`}>
-        <img src={img} alt={name} className="w-full h-full object-cover" />
+      <div className={`relative h-[130px] rounded-brand-sm overflow-hidden mb-3.5 p-bg-${product.bg || 1}`}>
+        {product.img && <img src={product.img} alt={product.name} className="w-full h-full object-cover" />}
       </div>
-      <h4 className="font-amiri text-[18px] mb-1.5">{name}</h4>
-      <div className="text-brand-pink font-bold text-[16px]">{price}</div>
-    </div>
+      <h4 className="font-amiri text-[18px] mb-1.5 line-clamp-1">{product.name}</h4>
+      <div className="text-brand-pink font-bold text-[16px]">{formatPrice(product.price, lang)}</div>
+    </Link>
   );
 }
 

@@ -10,7 +10,7 @@ import { useLang } from '../context/LanguageContext.jsx';
  * Renders the badge the API derived from real data: a discount percentage, or
  * "new" for a recent arrival. The label is a UI string so it follows the locale.
  */
-function badgeText(badge, t, lang) {
+export function badgeText(badge, t, lang) {
   if (!badge) return null;
   if (badge.kind === 'sale' && badge.value) {
     return lang === 'ar'
